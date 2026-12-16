@@ -1,0 +1,7 @@
+/NAFO.apk
+*.idsig
+/build.*/
+*.p12
+*.jks
+*.keystore
+.env
