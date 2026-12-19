@@ -1,0 +1,23 @@
+name: Assemble NAFO Keyboard 4.2-nafo.5 downloads
+on:
+  push:
+    branches: [nafo-transfer-4204]
+    paths: ['.github/workflows/nafo-transfer-4204.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Join and verify signed APK and matching source on this branch
+        run: |
+          set -eu
+          cat transfer/apkpart{aa,ab,ac} > NAFOkeyboard.apk
+          cat transfer/srcpart{aa,ab,ac} > NAFOkeyboard-source.zip
+          echo 'd2657b862c24f978a5c9da607f3df6470e0d49a27b024b24e4e12487e76ba2f8  NAFOkeyboard.apk' | sha256sum -c -
+          echo '8f3321f90dd94a870aa778fabb4e9465858077217035e3d14244423c9d1bab6e  NAFOkeyboard-source.zip' | sha256sum -c -
+          git add NAFOkeyboard.apk NAFOkeyboard-source.zip
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Verify NAFO Keyboard 4205 downloads'
+          git push origin HEAD:refs/heads/nafo-transfer-4204
