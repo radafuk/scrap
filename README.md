@@ -9,7 +9,7 @@ Each directory is self-contained. Read its own README for what it does, how it w
 ## Things currently here
 
 - [TLP Charge Toggle](./tlp-charge-toggle/) — one GNOME Quick Settings button for switching between TLP's temporary full-charge mode and the charge thresholds already configured in TLP.
-- [NAFO Keyboard](./nafo-keyboard/) — an English Android keyboard that keeps `russia` lowercase even at the start of a sentence.
+- [NAFO Keyboard](./nafo-keyboard/) — a multilingual Android keyboard based on HeliBoard with NAFO word replacements and a custom profile picture across the keys.
 
 ## License
 

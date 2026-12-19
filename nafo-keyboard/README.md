@@ -1,81 +1,56 @@
-# NAFO Keyboard
+# NAFO Keyboard 🇺🇦
 
-A small English QWERTY keyboard for Android 8 and up. Type **russia** at the start of a sentence and it stays lowercase. Want a capital R? Tap Shift first.
+[**Download NAFOkeyboard.apk**](https://github.com/radafuk/scrap/raw/refs/heads/main/nafo-keyboard/downloads/NAFOkeyboard.apk) · [Full source ZIP](downloads/NAFOkeyboard-source.zip) · [SHA-256](SHA256SUMS) · [Build and test](BUILD.md)
 
-[Download the v0.1 test APK](https://github.com/radafuk/scrap/raw/refs/heads/main/nafo-keyboard/downloads/NAFO-0.1.apk) · [SHA-256 checksum](SHA256SUMS) · [Capitalization logic](src/Casing.java)
+An independent Android keyboard for NAFO Fellas, based on [HeliBoard 4.2](https://github.com/HeliBorg/HeliBoard/tree/v4.2). Type `russia` and press space. You might get `ruzzia`, `moskalia` or simply `russia`, even at the start of a sentence. Put your own Fella across the letter keys.
 
-**Test build.** The 19 Java checks passed and the APK signature was verified. The keyboard has not been tested on an Android device or emulator. Keep your regular keyboard enabled and try sample text first.
+**Community test build 4.2-nafo.4** · Android 5.0+ (API 21). Earlier builds have been tried on a Samsung phone. This build adds protection against NAFO turning into NATO. Please try that first with autocorrect on.
 
-## What happens as you type
+## Install and try it
 
-In a field that requests sentence capitals, start a new sentence and type the following.
+1. Keep your usual keyboard enabled. Download and open the APK. If Android asks, allow installs from that source temporarily and revoke the permission afterwards.
+2. Open **NAFO Keyboard (HeliBoard)**. Follow the setup prompts to enable and select it. Under **Languages & layouts**, choose your languages. Enable English to try the English list below. Leave suggestions on while testing.
+3. In a notes app, type `nafo NAFO Nafo nAfO NATO`, tapping space after each word. Try punctuation too. Deliberate casing should survive. A keyboard-supplied initial capital on `Nafo` is lowered to `nafo`. NATO follows ordinary HeliBoard behaviour.
+4. Type `russia russia russian russians putin` followed by a space. Try Backspace immediately after a replacement to undo it with the default undo setting.
+5. Under **NAFO · Profile picture**, choose a picture with Android's file picker. Drag or pinch if needed, adjust intensity and tap **Save**. To go back, choose **Restore HIMARS Fella** and save. The preview uses a sample layout.
 
-| Keys | Result |
+To remove it, switch back using Android's keyboard picker and uninstall **NAFO Keyboard (HeliBoard)**. The original [v0.1 prototype](prototype/) is a separate app.
+
+## How replacements work
+
+One match gives one result. Multiple alternatives are picked at random, avoiding the previous choice for that word. Type a deliberate initial capital with Shift to bypass the random replacements. Explicit spellings such as `ruzzian` and `ruSSia` are protected from ordinary autocorrection. You can still select a suggestion yourself.
+
+| English input | Pool |
 | --- | --- |
-| hello | Hello |
-| russia! | russia! |
-| russia's | russia's |
-| russian | Russian |
-| run | Run |
-| Shift, then russia | Russia |
+| russia | russia, ruzzia, ruZZia, ruSSia, ᵣussia, Orcistan, moskalia |
+| putin | putin, putler, kremlin dwarf, 💩tin, ₚutin |
+| trump | trump |
+| russian | ruzzian, ruZZian, ruSSian, ᵣussian |
+| russians | ruzzians, ruZZians, ruSSians, ᵣussians |
+| kremlin | kremlin, ₖremlin |
+| muscovy | muscovy, ₘuscovy |
 
-The keyboard asks the editor whether a sentence capital is due. It holds an initial lowercase `r` in the editor's composing text while the letters still match `russia`. If you type `u` and then `n`, the result becomes `Run`. If you finish `russia` and press space, it stays lowercase. A following letter, digit or underscore continues the word.
+Additional lowercase-only examples for their corresponding locales are russland, oroszország, rosja, росія, russie and rusia. Rules follow the active locale and secondary dictionaries. Other layouts keep upstream behaviour. Upstream dictionary availability varies.
 
-Shift applies to one key. Tap **123** for symbols, **ABC** for letters and **NAFO** to switch keyboards. There is no dictionary, predictive text or swipe typing.
+Rules run on newly composed words in ordinary text, web text and short or long message fields when a space, newline or one of . , ! ? … reaches the separator handler. They depend on HeliBoard composing the word. Random replacements skip manual capitals, resumed edits, no-learning and no-suggestions fields. Selecting a suggestion manually, pasting and using an editor action can bypass this path. The code checks the prior character to avoid common handle prefixes. It cannot predict that a plain word will later become a domain in an ordinary chat. No separate custom list editor.
 
-## Install
 
-1. Download the APK above or build it below. To check the download from the project directory on Linux, run `sha256sum -c SHA256SUMS`.
-2. Open the APK on Android. If Android asks for permission to install from this source, you can revoke it again after installation.
-3. Open **NAFO Keyboard**. Tap **Open keyboard settings** and enable it.
-4. Return to the app, tap **Choose keyboard** and select **NAFO Keyboard**.
-5. Open a notes app and try the examples above on separate lines.
+## Privacy and permissions
 
-## Access and privacy
+A selected keyboard can see what you type. Try sample text first. This APK has no Internet permission. A custom picture is stored in private app storage. HeliBoard can learn words locally. The manifest includes user dictionary access, vibration, startup handling and optional contacts access for suggestions. You can decline contacts. The NAFO features require no contacts, root or accessibility access.
 
-An enabled keyboard handles what you type, including sensitive input when selected. Review [Keys.java](src/Keys.java) before trusting it. The [manifest](AndroidManifest.xml) requests no permissions. The system needs `BIND_INPUT_METHOD` to bind to the keyboard service. No root or accessibility service is needed.
+## Help improve the word list
 
-The keyboard has no network code, analytics, clipboard access, typing log or saved dictionary. The exception tracks a prefix length from zero to six. It uses the editor's capitalization signal and composing span without fetching surrounding text. The receiving app still gets the text you enter.
+[Open an issue here](https://github.com/radafuk/scrap/issues/new) with the language, exact input, desired replacements and a short example. For a bug, include Android version, app, active languages and what actually happened. Please omit private text. Send feedback on this fork here so it reaches the right people.
 
-## Build from source
+## Thanks and credits
 
-On Linux, use JDK 21, Bash, zip, sha256sum, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to your SDK directory. No Gradle or third-party libraries are required.
+- To Ukraine and the people defending it, and to the **NAFO** community for supporting Ukraine and contributing ideas, spellings and phone tests.
+- **TwaffoCeo ([@MattPPea](https://x.com/MattPPea))** for [the original keyboard request](https://x.com/MattPPea/status/2133199304126771486) and the request for a ruzzia option. Thanks to everyone who replied with suggestions.
+- **Ukraine's Ministry of Defence ([@DefenceU](https://x.com/DefenceU/status/1563851548643426304))** for sharing the default HIMARS Fella on 28 August 2022. The individual artist and redistribution terms are unconfirmed. The software licences do not cover this picture. Please contact [radafuk](https://github.com/radafuk/scrap/issues/new) for attribution corrections or removal.
+- [HeliBoard contributors](https://github.com/HeliBorg/HeliBoard/graphs/contributors) for the keyboard, layouts, dictionaries, settings and input engine. Thanks also to OpenBoard, AOSP LatinIME, LineageOS, Simple Keyboard, Indic Keyboard, FlorisBoard and the translators and dictionary maintainers. [Upstream credits](https://github.com/HeliBorg/HeliBoard/tree/v4.2#credits) include icon designer Fabian OvrWrt and contributor The Eclectic Dyslexic.
+- **radafuk** for the adaptation and phone testing, with development assistance from OpenAI Codex. This is an independent community project. No official endorsement is implied.
 
-```bash
-git clone https://github.com/radafuk/scrap.git
-cd scrap/nafo-keyboard
-(
-  read -rs -p 'Local keystore password (at least six characters) ' NAFO_PASS
-  echo
-  export NAFO_PASS
-  ./build.sh
-)
-```
+## Licensing
 
-[build.sh](build.sh) runs the tests, builds and signs `NAFO.apk`, verifies its signature and prints its permissions and checksum. It creates or reuses `~/.nafo-test.p12`. Keep your key and password private and reuse them for your own updates. The downloadable APK uses a separate temporary test key. A local build will have a different signature and checksum.
-
-To run just the capitalization checks with a JDK, from this directory run
-
-```bash
-(
-  out=$(mktemp -d) || exit 1
-  trap 'rm -rf "$out"' EXIT
-  javac -d "$out" src/Casing.java tests/Test.java && java -cp "$out" org.fellas.nafokeys.Test
-)
-```
-
-## Troubleshooting
-
-- **No automatic capitals** — The keyboard only applies sentence capitalization in ordinary text and message fields that request it and allow suggestions. Password, email, URL and numeric fields use literal input.
-- **Unexpected casing or repeated letters** — Some editors change text themselves or handle composition differently. Moving the cursor or hiding the keyboard during a partial match can leave the prefix lowercase. Try another editor and switch back to your usual keyboard if needed.
-- **App won't update** — Switch keyboards and uninstall the previous build before installing one signed with a different key.
-
-For a device test, also try backspace midway through `russ`, cursor movement, landscape mode and switching apps. Use dummy text for password fields. If reporting an issue, include the Android version, editor and a non-sensitive example.
-
-## Uninstall
-
-Tap **NAFO** and choose your previous keyboard. In Android settings, open **Apps → NAFO Keyboard → Uninstall**. The package name is `org.fellas.nafokeys`.
-
-## License
-
-WTFPL v2. See the repository-level [LICENSE](../LICENSE).
+The combined keyboard is distributed under [GPLv3](LICENSE). The source ZIP includes upstream notices, Apache 2.0 terms for AOSP code and CC BY-SA 4.0 terms for the icon. The independent Java additions in [nafo](nafo/) and [TestRules.java](TestRules.java) are also available under [WTFPL v2](COPYING.WTFPL). See the [integration patch](NAFO-integration.patch) for the changes to upstream files.

@@ -1,0 +1,250 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index 0d4dcaf..e8562c7 100755
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -10,11 +10,11 @@ android {
+     compileSdk = 37
+ 
+     defaultConfig {
+-        applicationId = "helium314.keyboard"
++        applicationId = "org.fellas.nafo.test"
+         minSdk = 21
+         targetSdk = 37
+-        versionCode = 4201
+-        versionName = "4.2"
++        versionCode = 4204
++        versionName = "4.2-nafo.4"
+         ndk {
+             abiFilters.clear()
+             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+@@ -78,12 +78,6 @@ android {
+         compose = true
+     }
+ 
+-    externalNativeBuild {
+-        ndkBuild {
+-            path = File("src/main/jni/Android.mk")
+-        }
+-    }
+-    ndkVersion = "28.0.13004108"
+ 
+     packaging {
+         jniLibs {
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index d50a3c9..70a455c 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -19,7 +19,7 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
+             android:icon="@mipmap/ic_launcher"
+             android:roundIcon="@mipmap/ic_launcher_round"
+             android:supportsRtl="true"
+-            android:allowBackup="true"
++            android:allowBackup="false"
+             android:defaultToDeviceProtectedStorage="true"
+             android:directBootAware="true"
+             android:enableOnBackInvokedCallback="true"
+@@ -27,6 +27,7 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
+             tools:remove="android:appComponentFactory"
+             tools:targetApi="33">
+ 
++        <activity android:name="helium314.keyboard.nafo.PortraitActivity" android:theme="@android:style/Theme.Material.NoActionBar" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+         <!-- Services -->
+         <service android:name="LatinIME"
+                 android:label="@string/english_ime_name"
+diff --git a/app/src/main/java/helium314/keyboard/keyboard/Key.java b/app/src/main/java/helium314/keyboard/keyboard/Key.java
+index 369197a..f0f921d 100644
+--- a/app/src/main/java/helium314/keyboard/keyboard/Key.java
++++ b/app/src/main/java/helium314/keyboard/keyboard/Key.java
+@@ -186,6 +186,7 @@ public class Key implements Comparable<Key> {
+ 
+     /** The current pressed state of this key */
+     private boolean mPressed;
++    public boolean nafoPressed() { return mPressed; }
+     /** Key is enabled and responds on press */
+     private boolean mEnabled;
+     /** Key is locked (appears permanently pressed) */
+diff --git a/app/src/main/java/helium314/keyboard/keyboard/KeyboardView.java b/app/src/main/java/helium314/keyboard/keyboard/KeyboardView.java
+index a236c46..a6c7a65 100644
+--- a/app/src/main/java/helium314/keyboard/keyboard/KeyboardView.java
++++ b/app/src/main/java/helium314/keyboard/keyboard/KeyboardView.java
+@@ -279,12 +279,28 @@ public class KeyboardView extends View {
+         }
+     }
+ 
++    // NAFO texture is confined to the existing letter keys, below native labels.
++    private Keyboard portraitLayout;
++    private final Rect portraitBounds = new Rect();
++    private boolean portraitLetter(Key key) {
++        return this instanceof MainKeyboardView && mKeyboard != null
++                && mKeyboard.mId.getElement().isAlphabet() && Character.isLetter(key.getCode());
++    }
++
+     private void onDrawKeyboard(@NonNull final Canvas canvas) {
+         final Keyboard keyboard = getKeyboard();
+         if (keyboard == null) {
+             return;
+         }
+ 
++        if (portraitLayout != keyboard) {
++            portraitLayout = keyboard;
++            portraitBounds.setEmpty();
++            for (Key k : keyboard.getSortedKeys()) if (portraitLetter(k)) {
++                portraitBounds.union(k.getDrawX(), k.getY(),
++                    k.getDrawX()+k.getDrawWidth(), k.getY()+k.getHeight());
++            }
++        }
+         mShowsHints = Settings.getValues().mShowsHints;
+         final float scale = Settings.getValues().mKeyboardHeightScale;
+         mIconScaleFactor = scale < 0.8f ? scale + 0.2f : 1f;
+@@ -342,7 +358,12 @@ public class KeyboardView extends View {
+         if (!key.isSpacer()) {
+             final Drawable background = key.selectBackgroundDrawable(
+                     mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground);
+-            onDrawKeyBackground(key, canvas, background);
++            if (portraitLetter(key)) {
++                helium314.keyboard.nafo.Portrait.current(getContext()).draw(canvas,
++                        portraitBounds.width(), portraitBounds.height(),
++                        key.getDrawX()-portraitBounds.left, key.getY()-portraitBounds.top,
++                        key.getDrawWidth(), key.getHeight(), getResources().getDisplayMetrics().density, key.nafoPressed());
++            } else onDrawKeyBackground(key, canvas, background);
+         }
+         onDrawKeyTopVisuals(key, canvas, paint, params);
+ 
+@@ -436,7 +457,7 @@ public class KeyboardView extends View {
+                 else if (this instanceof PopupKeysKeyboardView)
+                     paint.setColor(mColors.get(ColorType.POPUP_KEY_TEXT));
+                 else
+-                    paint.setColor(key.selectTextColor(params));
++                    paint.setColor(portraitLetter(key) ? Color.WHITE : key.selectTextColor(params));
+                 // Set a drop shadow for the text if the shadow radius is positive value.
+                 if (mKeyTextShadowRadius > 0.0f) {
+                     paint.setShadowLayer(mKeyTextShadowRadius, 0.0f, 0.0f, params.mTextShadowColor);
+@@ -461,7 +482,7 @@ public class KeyboardView extends View {
+                         : key.getHintIcon(keyboard.mIconsSet, params.mAnimAlpha);
+         if (hintLabel != null && mShowsHints) {
+             paint.setTextSize(key.selectHintTextSize(params) * mHintFontSizeMultiplier);
+-            paint.setColor(key.selectHintTextColor(params));
++            paint.setColor(portraitLetter(key) ? Color.WHITE : key.selectHintTextColor(params));
+             // TODO: Should add a way to specify type face for hint letters
+             paint.setTypeface(KeyboardTypeface.resolve(hintLabel, Typeface.DEFAULT_BOLD));
+             blendAlpha(paint, params.mAnimAlpha);
+diff --git a/app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java b/app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java
+index 1722a5b..13f0d6b 100644
+--- a/app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java
++++ b/app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java
+@@ -1170,7 +1170,14 @@ public final class InputLogic {
+         }
+         // isComposingWord() may have changed since we stored wasComposing
+         if (mWordComposer.isComposingWord()) {
+-            if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
++            // NAFO test build: only intercept complete words in normal text editors.
++            final String replacement = nafoWord(settingsValues, codePoint);
++            if (replacement != null) {
++                final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
++                        : StringUtils.newSingleCodePointString(codePoint);
++                commitChosenWord(settingsValues, replacement, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator, false);
++                inputTransaction.setDidAutoCorrect();
++            } else if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
+                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
+                         : StringUtils.newSingleCodePointString(codePoint);
+                 commitCurrentAutoCorrection(settingsValues, separator, handler);
+@@ -2441,6 +2448,19 @@ public final class InputLogic {
+         }
+     }
+ 
++    private final helium314.keyboard.nafo.Rules rules = new helium314.keyboard.nafo.Rules();
++    private String nafoWord(SettingsValues sv, int separator) {
++        if (!helium314.keyboard.nafo.EditorPolicy.allows(sv.mInputAttributes.mInputType,
++                sv.mInputAttributes.mIsPasswordField, sv.mInputAttributes.mNoLearning)
++                || isInlineEmojiSearchAction()) return null;
++        String word = mWordComposer.getTypedWord();
++        String literal = rules.literal(word, mWordComposer.wasAutoCapitalized());
++        if (literal != null) return literal;
++        if (mWordComposer.isResumed()) return null;
++        if (!rules.candidate(word, mWordComposer.wasAutoCapitalized(), separator)) return null;
++        return rules.pick(word, sv.mLocale, sv.mSecondaryLocales, mConnection.getTextBeforeCursor(word.length()+1, 0));
++    }
++
+     /**
+      * Commits the chosen word to the text field and saves it for later retrieval.
+      *
+@@ -2451,6 +2471,11 @@ public final class InputLogic {
+      */
+     private void commitChosenWord(final SettingsValues settingsValues, final String chosenWord,
+             final int commitType, final String separatorString) {
++        commitChosenWord(settingsValues, chosenWord, commitType, separatorString, true);
++    }
++
++    private void commitChosenWord(final SettingsValues settingsValues, final String chosenWord,
++            final int commitType, final String separatorString, boolean learn) {
+         long startTimeMillis = 0;
+         if (DebugFlags.DEBUG_ENABLED) {
+             startTimeMillis = SystemClock.elapsedRealtime();
+@@ -2486,7 +2511,7 @@ public final class InputLogic {
+             startTimeMillis = SystemClock.elapsedRealtime();
+         }
+         // Add the word to the user history dictionary
+-        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
++        if (learn) performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
+         if (DebugFlags.DEBUG_ENABLED) {
+             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
+             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "
+diff --git a/app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt b/app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt
+index 3e9b49c..93cd3f2 100644
+--- a/app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt
++++ b/app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt
+@@ -49,6 +49,7 @@ fun MainSettingsScreen(
+         title = stringResource(R.string.ime_settings),
+         settings = emptyList(),
+     ) {
++        val nafoContext = LocalContext.current
+         val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
+         Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
+             Column(
+@@ -70,6 +71,11 @@ fun MainSettingsScreen(
+                     onClick = onClickAppearance,
+                     icon = R.drawable.ic_settings_appearance
+                 ) { NextScreenIcon() }
++                Preference(
++                    name = "NAFO · Profile picture",
++                    onClick = { nafoContext.startActivity(android.content.Intent(nafoContext, helium314.keyboard.nafo.PortraitActivity::class.java)) },
++                    icon = R.drawable.ic_settings_appearance
++                ) { NextScreenIcon() }
+                 Preference(
+                     name = stringResource(R.string.settings_screen_toolbar),
+                     onClick = onClickToolbar,
+diff --git a/app/src/main/res/values/clip_provider.xml b/app/src/main/res/values/clip_provider.xml
+index 6c679f8..e5f28c1 100644
+--- a/app/src/main/res/values/clip_provider.xml
++++ b/app/src/main/res/values/clip_provider.xml
+@@ -1,4 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="clipboard_provider_authority" translatable="false">helium314.keyboard.clipprovider</string>
++    <string name="clipboard_provider_authority" translatable="false">org.fellas.nafo.test.clipprovider</string>
+ </resources>
+diff --git a/app/src/main/res/values/donottranslate.xml b/app/src/main/res/values/donottranslate.xml
+index 5a7f4e5..4b9b23d 100644
+--- a/app/src/main/res/values/donottranslate.xml
++++ b/app/src/main/res/values/donottranslate.xml
+@@ -70,7 +70,7 @@
+     <!-- Description for Hebrew 2 subtype. -->
+     <string name="subtype_hebrew_1452_2" translatable="false">%s (1452-2)</string>
+ 
+-    <string name="english_ime_name" translatable="false">HeliBoard</string>
++    <string name="english_ime_name" translatable="false">NAFO Keyboard (HeliBoard)</string>
+     <!-- App slogan-->
+     <string name="app_slogan" translatable="false">100% FOSS keyboard, based on AOSP.</string>
+ 
+diff --git a/app/src/main/res/values/gesture_data.xml b/app/src/main/res/values/gesture_data.xml
+index de6c778..e00453e 100644
+--- a/app/src/main/res/values/gesture_data.xml
++++ b/app/src/main/res/values/gesture_data.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="gesture_data_provider_authority" translatable="false">helium314.keyboard.provider</string>
++    <string name="gesture_data_provider_authority" translatable="false">org.fellas.nafo.test.provider</string>
+     <string name="gesture_data_directory" translatable="false">gesture_data</string>
+     <string name="gesture_data_json" translatable="false">heliboard_data.gestures.json</string>
+     <string name="gesture_data_zip" translatable="false">gesture_data.zip</string>
