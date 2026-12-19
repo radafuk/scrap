@@ -1,4 +1,4 @@
-# Building NAFO Keyboard 4.2-nafo.4
+# Building NAFO Keyboard 4.2-nafo.5
 
 Extract NAFOkeyboard-source.zip and enter HeliBoard-4.2. The changes are already applied. The app ID is org.fellas.nafo.test.
 
@@ -21,7 +21,7 @@ HeliBoard contributors, OpenBoard and AOSP authors retain their original credits
 1. Keep your usual keyboard enabled. Download and open the APK. If Android asks, allow installs from that source temporarily and revoke the permission afterwards.
 2. Open **NAFO Keyboard (HeliBoard)**. Follow the setup prompts to enable and select it. Under **Languages & layouts**, choose your languages. Enable English to try the English list below. Leave suggestions on while testing.
 3. In a notes app, type `nafo NAFO Nafo nAfO NATO`, tapping space after each word. Try punctuation too. Deliberate casing should survive. A keyboard-supplied initial capital on `Nafo` is lowered to `nafo`. NATO follows ordinary HeliBoard behaviour.
-4. Type `russia russia russian russians putin` followed by a space. Try Backspace immediately after a replacement to undo it with the default undo setting.
+4. Type `russia` and pause. Press Space and check that the centre choice appears. Type it again and tap a side choice. Try `russian`, `russians` and `putin` too. Try Backspace immediately after a replacement to undo it with the default undo setting.
 5. Under **NAFO · Profile picture**, choose a picture with Android's file picker. Drag or pinch if needed, adjust intensity and tap **Save**. To go back, choose **Restore HIMARS Fella** and save. The preview uses a sample layout.
 
 

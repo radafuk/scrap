@@ -4,19 +4,21 @@
 
 An independent Android keyboard for NAFO Fellas, based on [HeliBoard 4.2](https://github.com/HeliBorg/HeliBoard/tree/v4.2). Type `russia` and press space. You might get `ruzzia`, `moskalia` or simply `russia`, even at the start of a sentence. Put your own Fella across the letter keys.
 
-**Community test build 4.2-nafo.4** · Android 5.0+ (API 21). Earlier builds have been tried on a Samsung phone. This build adds protection against NAFO turning into NATO. Please try that first with autocorrect on.
+**Community test build 4.2-nafo.5** · Android 5.0+ (API 21). Earlier builds have been tried on a Samsung phone. This build adds NAFO choices to the suggestion strip. The strip changes still need phone testing.
 
 ## Install and try it
 
 1. Keep your usual keyboard enabled. Download and open the APK. If Android asks, allow installs from that source temporarily and revoke the permission afterwards.
 2. Open **NAFO Keyboard (HeliBoard)**. Follow the setup prompts to enable and select it. Under **Languages & layouts**, choose your languages. Enable English to try the English list below. Leave suggestions on while testing.
 3. In a notes app, type `nafo NAFO Nafo nAfO NATO`, tapping space after each word. Try punctuation too. Deliberate casing should survive. A keyboard-supplied initial capital on `Nafo` is lowered to `nafo`. NATO follows ordinary HeliBoard behaviour.
-4. Type `russia russia russian russians putin` followed by a space. Try Backspace immediately after a replacement to undo it with the default undo setting.
+4. Type `russia` and pause. Press Space and check that the centre choice appears. Type it again and tap a side choice. Try `russian`, `russians` and `putin` too. Try Backspace immediately after a replacement to undo it with the default undo setting.
 5. Under **NAFO · Profile picture**, choose a picture with Android's file picker. Drag or pinch if needed, adjust intensity and tap **Save**. To go back, choose **Restore HIMARS Fella** and save. The preview uses a sample layout.
 
 To remove it, switch back using Android's keyboard picker and uninstall **NAFO Keyboard (HeliBoard)**. The original [v0.1 prototype](prototype/) is a separate app.
 
 ## How replacements work
+
+While typing a matching word, look above the keys. **Space accepts the centre suggestion.** Tap another suggestion to choose it instead. For `nafo` the choices include `NAFO`, `nafo` and `Nafo`. The middle choice preserves your deliberate casing. Other words use HeliBoard’s regular suggestions.
 
 One match gives one result. Multiple alternatives are picked at random, avoiding the previous choice for that word. Type a deliberate initial capital with Shift to bypass the random replacements. Explicit spellings such as `ruzzian` and `ruSSia` are protected from ordinary autocorrection. You can still select a suggestion yourself.
 
