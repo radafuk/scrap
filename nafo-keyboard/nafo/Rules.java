@@ -53,7 +53,46 @@ public final class Rules {
         for (String id : words.keySet()) if (id.endsWith("/"+lower)) return true;
         return false;
     }
+    private String pendingId;
+    private List<String> pending = Collections.emptyList();
+
+    public void clearPreview() {
+        pendingId = null;
+        pending = Collections.emptyList();
+    }
+
+    public void selected(String choice) {
+        if (pendingId != null) {
+            String[] pool = words.get(pendingId);
+            int index = Arrays.asList(pool).indexOf(choice);
+            if (index >= 0) last.put(pendingId, index);
+        }
+        clearPreview();
+    }
+
+    public List<String> preview(String word, boolean automatic, Locale primary,
+            List<Locale> secondary, CharSequence preceding) {
+        String exact = literal(word, automatic);
+        if (exact != null) {
+            clearPreview();
+            if (!"nafo".equalsIgnoreCase(word)) return Collections.singletonList(exact);
+            LinkedHashSet<String> variants = new LinkedHashSet<>();
+            Collections.addAll(variants, exact, "NAFO", "nafo", "Nafo");
+            return new ArrayList<>(variants);
+        }
+        if (!candidate(word, automatic, ' ')) return null;
+        return choices(word, primary, secondary, preceding);
+    }
+
     public String pick(String word, Locale primary, List<Locale> secondary, CharSequence preceding) {
+        List<String> options = choices(word, primary, secondary, preceding);
+        if (options == null) return null;
+        String result = options.get(0);
+        selected(result);
+        return result;
+    }
+
+    private List<String> choices(String word, Locale primary, List<Locale> secondary, CharSequence preceding) {
         if (preceding==null || !preceding.toString().endsWith(word)) return null;
         int i = preceding.length()-word.length();
         if (i>0 && !Character.isWhitespace(preceding.charAt(i-1)) &&
@@ -68,13 +107,17 @@ public final class Rules {
         }
         String[] pool = words.get(id);
         if (pool==null) return null;
+        if (id.equals(pendingId)) return pending;
         Integer prev = last.get(id);
         int next = 0;
         if (pool.length>1) {
             next=random.nextInt(pool.length-(prev==null?0:1));
             if (prev!=null && next>=prev) next++;
-            last.put(id,next);
         }
-        return pool[next];
+        List<String> ordered = new ArrayList<>(Arrays.asList(pool));
+        Collections.rotate(ordered, -next);
+        pendingId = id;
+        pending = Collections.unmodifiableList(ordered);
+        return pending;
     }
 }

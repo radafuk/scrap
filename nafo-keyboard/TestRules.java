@@ -87,6 +87,34 @@ public class TestRules {
                 prev=s;
             }
         }
+        for (String word : new String[]{"russia","putin","russian","russians","kremlin","muscovy"}) {
+            for (int i=0; i<100; i++) {
+                List<String> strip=r.preview(word,false,en,none," "+word);
+                check(strip.size()>=2 && new HashSet<>(strip).size()==strip.size());
+                check(strip.equals(r.preview(word,false,en,none," "+word)));
+                check(strip.get(0).equals(r.pick(word,en,none," "+word)));
+                List<String> next=r.preview(word,false,en,none,word);
+                check(!strip.get(0).equals(next.get(0)));
+                r.selected(next.get(1));
+                check(!next.get(1).equals(r.preview(word,false,en,none,word).get(0)));
+            }
+        }
+        check(r.preview("Russia",true,en,none,"Russia").size()==7);
+        check(r.preview("Russia",false,en,none,"Russia")==null);
+        check(r.preview("russia",false,en,none,"#russia")==null);
+        check(r.preview("russia",false,Locale.FRENCH,none,"russia")==null);
+        check(r.preview("putin",false,Locale.FRENCH,List.of(en),"putin").contains("kremlin dwarf"));
+        check(r.preview("russian",false,en,none,"russian").contains("ruzzian"));
+        check(r.preview("russians",false,en,none,"russians").contains("ruzzians"));
+        check(r.preview("ruzzian",false,en,none,"ruzzian").equals(List.of("ruzzian")));
+        for (String plain : new String[]{"ordinary","russi","russias","putinism","NATO","nafox"})
+            check(r.preview(plain,false,en,none,plain)==null);
+        for (String word : new String[]{"nafo","NAFO","Nafo","nAfO"}) {
+            List<String> options=r.preview(word,false,Locale.JAPANESE,none,word);
+            check(options.get(0).equals(word));
+            check(options.containsAll(List.of("nafo","NAFO","Nafo")) && !options.contains("NATO"));
+        }
+        check(r.preview("Nafo",true,en,none,"Nafo").get(0).equals("nafo"));
         System.out.println(n+" checks passed");
     }
 }
